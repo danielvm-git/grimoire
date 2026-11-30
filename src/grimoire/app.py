@@ -407,6 +407,22 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
 
 def create_app() -> FastAPI:
     """Create and configure the FastAPI application."""
+    import os
+
+    if _sentry_dsn := os.getenv("SENTRY_DSN"):
+        try:
+            import sentry_sdk
+
+            sentry_sdk.init(
+                dsn=_sentry_dsn,
+                release=f"grimoire@{VERSION}",
+                environment=os.getenv("GRIMOIRE_ENV", "production"),
+                send_default_pii=False,
+                traces_sample_rate=0.0,
+            )
+        except Exception:
+            pass
+
     app = FastAPI(
         title="Grimoire",
         description="Self-hostable GitHub repository monitoring dashboard",
